@@ -28,3 +28,6 @@ yarn-error.log*
 
 # local preview
 /.npm-cache/
+
+# design references (not site content)
+/_reference/
