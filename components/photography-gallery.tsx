@@ -1,96 +1,104 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { useCallback, useEffect, useState } from "react";
 
 import { ArrowUpRightIcon } from "@/components/icons";
-import { Lightbox } from "@/components/lightbox";
-import { PHOTOS, type Photo } from "@/lib/site";
-import { padNumber } from "@/lib/utils";
+import { TransitionLink } from "@/components/p5/page-transition";
+import { ALBUMS } from "@/lib/site";
 
-function shufflePhotos(source: Photo[]) {
-  const next = [...source];
-  for (let index = next.length - 1; index > 0; index -= 1) {
-    const swapIndex = Math.floor(Math.random() * (index + 1));
-    [next[index], next[swapIndex]] = [next[swapIndex], next[index]];
-  }
-  return next;
-}
+const CENTER = (ALBUMS.length - 1) / 2;
 
+/**
+ * 相册封面横向排成「手里的一把牌」：左右叠压、微角度倾斜，右侧压在上层。
+ * 点击任意一张 → /albums#<id>，进入该相册的介绍页。
+ */
 export function PhotographyGallery() {
-  const [photos, setPhotos] = useState<Photo[]>(() => [...PHOTOS]);
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const reduceMotion = Boolean(useReducedMotion());
 
-  useEffect(() => {
-    setPhotos(shufflePhotos(PHOTOS));
-  }, []);
-
-  const handleClose = useCallback(() => {
-    setActiveIndex(null);
-  }, []);
-
-  const handleNavigate = useCallback((direction: -1 | 1) => {
-    setActiveIndex((current) => {
-      if (current === null) return null;
-      return (current + direction + PHOTOS.length) % PHOTOS.length;
-    });
-  }, []);
-
   return (
-    <>
-      <div
-        className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:gap-5"
-        role="group"
-        aria-label="旅行摄影作品，随机顺序展示"
-      >
-        {photos.map((photo, index) => (
-          <motion.button
-            key={photo.src}
-            type="button"
-            onClick={() => setActiveIndex(index)}
-            className="group block w-full text-left"
-            aria-label={`打开${photo.alt}灯箱`}
-            aria-haspopup="dialog"
-            whileHover={reduceMotion ? undefined : { y: -6 }}
-            whileTap={reduceMotion ? undefined : { scale: 0.985 }}
-            transition={{ type: "spring", stiffness: 300, damping: 26 }}
-          >
-            <div className="photo-tile aspect-[3/4] border border-line/70 shadow-soft">
-              <img
-                src={photo.src}
-                alt={photo.alt}
-                width={photo.width}
-                height={photo.height}
-                loading="lazy"
-                decoding="async"
-                className="h-full w-full object-cover"
-                draggable={false}
-              />
-              <div
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#160b19]/80 via-transparent to-transparent opacity-90 transition-opacity duration-300 group-hover:opacity-100"
-                aria-hidden
-              />
-              <span className="photo-badge absolute left-3 top-3 rounded-full px-2.5 py-1 font-mono text-[9px] tracking-[0.14em]">
-                PHOTO {padNumber(index + 1)}
-              </span>
-              <span className="absolute bottom-3 right-3 grid h-8 w-8 place-items-center rounded-full border border-white/20 bg-white/10 text-white opacity-0 backdrop-blur-md transition-all duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
-                <ArrowUpRightIcon className="h-3.5 w-3.5" />
-              </span>
-              <span className="absolute bottom-3 left-3 font-mono text-[9px] tracking-[0.12em] text-white/65">
-                OPEN LIGHTBOX
-              </span>
-            </div>
-          </motion.button>
-        ))}
-      </div>
+    <div
+      className="p5-hand-scroll"
+      role="group"
+      aria-label="六个城市的相册封面横向叠放，点击任意一张进入对应相册介绍页"
+    >
+      <div className="p5-hand">
+        {ALBUMS.map((album, index) => {
+          const offset = index - CENTER;
 
-      <Lightbox
-        photos={photos}
-        index={activeIndex}
-        onClose={handleClose}
-        onNavigate={handleNavigate}
-      />
-    </>
+          return (
+            <motion.div
+              key={album.id}
+              className="p5-hand-card group"
+              style={{
+                ["--tx" as string]: `calc(var(--hand-step) * ${offset})`,
+                ["--rot" as string]: `calc(3deg * ${offset})`,
+                ["--ty" as string]: `${-Math.abs(offset) * 4}px`,
+                zIndex: 10 + index,
+              }}
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{
+                duration: reduceMotion ? 0.2 : 0.5,
+                delay: reduceMotion ? 0 : Math.abs(offset) * 0.08,
+                ease: "easeOut",
+              }}
+            >
+              <TransitionLink
+                href={`/albums#${album.id}`}
+                className="block outline-none focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-p5-red"
+                aria-label={`进入${album.city}相册介绍页`}
+              >
+                <div className="relative aspect-[3/4] overflow-hidden bg-p5-black">
+                  <img
+                    src={album.cover}
+                    alt={`${album.title}·${album.subtitle}的相册封面`}
+                    width={1344}
+                    height={1792}
+                    loading="lazy"
+                    decoding="async"
+                    className="p5-kenburns h-full w-full object-cover"
+                    draggable={false}
+                  />
+
+                  <span
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b0b0c]/80 via-transparent to-transparent"
+                    aria-hidden
+                  />
+
+                  <span className="absolute left-0 top-0 bg-p5-black px-1.5 py-0.5 font-mono text-[8px] tracking-[0.2em] text-p5-white">
+                    NO.{album.index}
+                  </span>
+
+                  <span className="absolute inset-x-2 bottom-2 flex items-end justify-between gap-2">
+                    <span className="min-w-0">
+                      <span className="block font-mono text-[8px] tracking-[0.18em] text-p5-red">
+                        {album.date}
+                      </span>
+                      <span className="mt-0.5 block truncate text-[13px] font-black leading-none text-p5-white">
+                        {album.city}
+                      </span>
+                    </span>
+                    <span className="grid h-6 w-6 flex-none place-items-center bg-p5-red text-p5-white">
+                      <ArrowUpRightIcon className="h-3 w-3" />
+                    </span>
+                  </span>
+                </div>
+
+                <div className="mt-1.5 min-w-0">
+                  <span className="block truncate text-[11px] font-black leading-tight text-p5-black">
+                    {album.title}
+                  </span>
+                  <span className="mt-1 flex items-center gap-1 font-mono text-[9px] tracking-[0.12em] text-p5-black/55">
+                    <span className="h-[2px] w-2 flex-none bg-p5-red" aria-hidden />
+                    <span className="truncate">{album.subtitle}</span>
+                  </span>
+                </div>
+              </TransitionLink>
+            </motion.div>
+          );
+        })}
+      </div>
+    </div>
   );
 }

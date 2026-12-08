@@ -3,27 +3,37 @@
 import { motion, useReducedMotion, type Variants } from "framer-motion";
 import type { ReactNode } from "react";
 
+import { CollectionBar } from "@/components/collection-bar";
 import { CopyButton } from "@/components/copy-button";
 import { ExternalLinkCard } from "@/components/external-link-card";
+import { HeroMenu } from "@/components/hero-menu";
 import {
   ApertureIcon,
   ArrowDownIcon,
   ArrowUpRightIcon,
   BilibiliIcon,
-  CodeIcon,
-  CornerMarkIcon,
   GithubIcon,
+  QqIcon,
+  YoutubeIcon,
   MailIcon,
   PlayIcon,
-  QqIcon,
-  SparkleIcon,
-  YoutubeIcon,
 } from "@/components/icons";
+import { CrackLines } from "@/components/p5/crack-lines";
+import { Halftone } from "@/components/p5/halftone";
+import { AmbientDecor } from "@/components/p5/ambient";
+import { LabelPlate } from "@/components/p5/label-plate";
+import { Noise } from "@/components/p5/noise";
+import { OutlineWord } from "@/components/p5/outline-word";
+import { P5Star } from "@/components/p5/p5-star";
+import { TransitionLink } from "@/components/p5/page-transition";
 import { PhotographyGallery } from "@/components/photography-gallery";
 import { SectionHeading } from "@/components/section-heading";
 import { SectionReveal } from "@/components/section-reveal";
 import { SiteHeader } from "@/components/site-header";
+import { SiteLegal } from "@/components/ui/site-legal";
+import { TornEdge } from "@/components/p5/torn-edge";
 import {
+  ALBUMS,
   CONTACT,
   FRIENDS,
   GITHUB_PROFILE,
@@ -39,333 +49,227 @@ const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 export function HomePage({ entered }: { entered: boolean }) {
   const reduceMotion = Boolean(useReducedMotion());
 
-  const heroContainer: Variants = {
-    hidden: {},
-    show: {
-      transition: {
-        staggerChildren: reduceMotion ? 0 : 0.09,
-        delayChildren: reduceMotion ? 0 : 0.08,
-      },
-    },
-  };
-
-  const heroItem: Variants = reduceMotion
-    ? {
-        hidden: { opacity: 0 },
-        show: {
-          opacity: 1,
-          transition: { duration: 0.22, ease: "easeOut" },
-        },
-      }
-    : {
-        hidden: { opacity: 0, y: 26 },
-        show: {
-          opacity: 1,
-          y: 0,
-          transition: { duration: 0.72, ease: EASE },
-        },
-      };
-
-  const heroFrame: Variants = reduceMotion
-    ? {
-        hidden: { opacity: 0 },
-        show: {
-          opacity: 1,
-          transition: { duration: 0.22, ease: "easeOut" },
-        },
-      }
-    : {
-        hidden: { opacity: 0, y: 28, scale: 0.97, rotate: 1.2 },
-        show: {
-          opacity: 1,
-          y: 0,
-          scale: 1,
-          rotate: 0,
-          transition: { duration: 0.86, ease: EASE },
-        },
-      };
-
   return (
     <>
-      <BackgroundDecor />
       <SiteHeader entered={entered} />
-
-      <motion.main id="top" className="relative z-10 overflow-x-clip">
-        <BilibiliHero
-          entered={entered}
-          reduceMotion={reduceMotion}
-          container={heroContainer}
-          item={heroItem}
-          frame={heroFrame}
-        />
-        <LatestWorks />
-        <GithubSection reduceMotion={reduceMotion} />
-        <PhotographySection />
+      <main id="top" className="relative">
+        <HeroMenu entered={entered} />
         <AboutSection />
+        <PhotographySection />
+        <WorksSection />
+        <GithubSection reduceMotion={reduceMotion} />
         <FriendsSection reduceMotion={reduceMotion} />
-      </motion.main>
-
-      <ContactFooter />
+        <ContactFooter />
+        {/* 给常驻底部胶囊留出的收尾空间 */}
+      </main>
     </>
   );
 }
 
-function BackgroundDecor() {
+/* ============================== A. ABOUT ============================== */
+
+function AboutSection() {
   return (
-    <div
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
-      aria-hidden
-    >
-      <div className="theme-grid" />
-      <div className="ambient-orb -left-24 top-20 h-72 w-72 animate-float bg-accent/25 sm:h-96 sm:w-96" />
-      <div className="ambient-orb right-[-7rem] top-[26rem] h-80 w-80 animate-pulse-soft bg-accent-alt/20 sm:h-[28rem] sm:w-[28rem]" />
-      <div className="ambient-orb bottom-[-6rem] left-1/3 h-64 w-64 bg-accent/15" />
-      <div className="absolute inset-x-[12%] top-0 h-px bg-gradient-to-r from-transparent via-accent/30 to-transparent" />
-    </div>
-  );
-}
+    <section id="about" className="relative isolate overflow-hidden bg-p5-black py-20 lg:py-32">
+      <Noise opacity={0.2} blend="screen" />
+      <div className="p5-stripes-soft absolute inset-0 opacity-40" aria-hidden />
+      <AmbientDecor tone="dark" seed={2} />
+      <OutlineWord
+        className="pointer-events-none absolute right-[-4%] top-6 hidden select-none lg:block"
+        size="clamp(4rem, 12vw, 9rem)"
+        vertical
+        stroke="rgba(243, 243, 241, 0.16)"
+      >
+        ABOUT
+      </OutlineWord>
 
-function BilibiliHero({
-  entered,
-  reduceMotion,
-  container,
-  item,
-  frame,
-}: {
-  entered: boolean;
-  reduceMotion: boolean;
-  container: Variants;
-  item: Variants;
-  frame: Variants;
-}) {
-  return (
-    <section
-      id="bilibili"
-      className="relative mx-auto w-full max-w-page scroll-mt-28 px-5 pb-16 pt-28 sm:px-8 sm:pt-36 lg:min-h-[90svh] lg:pb-24 lg:pt-44"
-    >
-      <div className="grid items-center gap-12 lg:grid-cols-[1.04fr_0.96fr] lg:gap-14">
-        <motion.div
-          variants={container}
-          initial="hidden"
-          animate={entered ? "show" : "hidden"}
-        >
-          <motion.div
-            variants={item}
-            className="flex flex-wrap items-center gap-3"
-          >
-            <span className="inline-flex items-center gap-2 rounded-full border border-line/90 bg-surface/70 px-3 py-1.5 shadow-soft backdrop-blur-md">
-              <span className="status-dot" />
-              <span className="mono-label text-ink-soft">
-                BILIBILI / 动漫区UP主
-              </span>
-            </span>
-            <span className="font-mono text-[10px] tracking-[0.14em] text-ink-soft/65">
-              LAUG.ROOM / 2026
-            </span>
-          </motion.div>
-
-          <motion.h1
-            variants={item}
-            className="mt-6 max-w-[11ch] text-[clamp(2.8rem,8.2vw,5.6rem)] font-black leading-[0.99] tracking-[-0.055em] text-ink"
-          >
-            欢迎来到
-            <span className="text-gradient"> laug </span>
-            的小屋
-          </motion.h1>
-
-          <motion.p
-            variants={item}
-            className="mt-6 max-w-2xl text-[15px] leading-7 text-ink-soft sm:text-base sm:leading-8"
-          >
-            动漫、科技数码、旅行摄影，还有一些想认真做好的作品。
-            这里是 <span className="whitespace-nowrap">laug（千咲酱）</span>{" "}
-            的小屋，也是我的 B 站频道入口。
-          </motion.p>
-
-          <motion.div
-            variants={item}
-            className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center"
-          >
-            <motion.a
-              href={LINKS.bilibili}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="action-primary bilibili-button group px-6 py-4 text-sm font-semibold"
-              whileHover={reduceMotion ? undefined : { y: -2 }}
-              whileTap={reduceMotion ? undefined : { scale: 0.97 }}
-              transition={{ type: "spring", stiffness: 400, damping: 24 }}
-            >
-              <BilibiliIcon className="h-5 w-5" />
-              我的B站主页
-              <ArrowUpRightIcon className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-            </motion.a>
-            <motion.a
-              href="#bilibili-works"
-              className="action-secondary group px-5 py-4 text-sm font-semibold"
-              whileHover={reduceMotion ? undefined : { y: -2 }}
-              whileTap={reduceMotion ? undefined : { scale: 0.97 }}
-              transition={{ type: "spring", stiffness: 400, damping: 24 }}
-            >
-              看看最新作品
-              <ArrowDownIcon className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5" />
-            </motion.a>
-          </motion.div>
-
-          <motion.div
-            variants={item}
-            className="mt-8 flex flex-wrap items-center gap-2 border-t border-line/65 pt-5"
-          >
-            {["动漫", "科技数码", "旅行摄影", "动漫区UP主"].map((tag) => (
-              <span
-                key={tag}
-                className="rounded-full border border-line/80 bg-surface/55 px-3 py-1.5 text-[11px] font-medium text-ink-soft backdrop-blur-sm"
-              >
-                {tag}
-              </span>
-            ))}
-          </motion.div>
-        </motion.div>
-
-        <motion.div
-          variants={frame}
-          initial="hidden"
-          animate={entered ? "show" : "hidden"}
-          className="relative mx-auto w-full max-w-[23rem] sm:max-w-[28rem] lg:ml-auto"
-        >
-          <div
-            className="absolute -inset-8 rounded-[50%] bg-gradient-to-br from-accent/30 via-accent-alt/15 to-transparent blur-3xl"
-            aria-hidden
+      <div className="relative z-10 mx-auto max-w-page px-5 sm:px-8">
+        <SectionReveal>
+          <SectionHeading
+            index="01"
+            eyebrow="SELF / 自我介绍"
+            title="关于 laug"
+            description="认识一下这间小屋的主人。"
           />
 
-          <motion.div
-            className="surface-card relative z-10 p-3"
-            whileHover={reduceMotion ? undefined : { y: -6 }}
-            transition={{ type: "spring", stiffness: 240, damping: 24 }}
-          >
-            <div className="flex items-center justify-between gap-3 px-2 pb-3 pt-1">
-              <span className="mono-label flex items-center gap-2 text-ink-soft">
-                <BilibiliIcon className="h-3.5 w-3.5 text-accent-strong" />
-                LATEST UPLOADS
-              </span>
-              <span className="font-mono text-[9px] tracking-[0.16em] text-ink-soft/60">
-                03 / WORKS
+          <div className="mt-10 grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:gap-16">
+            {/* 破碎相框墙 */}
+            <div className="relative mx-auto h-[22rem] w-full max-w-[26rem] sm:h-[26rem] lg:h-[30rem]">
+              <div className="absolute left-2 top-6 w-[58%] rotate-[-7deg]">
+                <div className="p5-frame">
+                  <div className="relative aspect-[4/5] overflow-hidden">
+                    <img
+                      src={IMAGES.avatar}
+                      alt="laug（千咲酱）的头像"
+                      width={300}
+                      height={300}
+                      loading="lazy"
+                      decoding="async"
+                      className="p5-kenburns h-full w-full object-cover grayscale contrast-150 brightness-95"
+                      draggable={false}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="absolute bottom-0 right-0 w-[52%] rotate-[6deg]">
+                <div className="p5-frame-dark">
+                  <div className="relative aspect-square overflow-hidden">
+                    <img
+                      src={IMAGES.avatar}
+                      alt=""
+                      width={300}
+                      height={300}
+                      loading="lazy"
+                      decoding="async"
+                      className="p5-kenburns h-full w-full object-cover object-top grayscale contrast-[1.7]"
+                      draggable={false}
+                    />
+                    <div className="absolute inset-0 bg-p5-red/25 mix-blend-multiply" />
+                  </div>
+                  <div className="mt-2 flex items-center justify-between">
+                    <span className="font-mono text-[8px] tracking-[0.2em] text-p5-grey">
+                      FRAME / 002
+                    </span>
+                    <P5Star size={10} color="#E60012" />
+                  </div>
+                </div>
+              </div>
+
+              <div className="absolute left-[30%] top-[46%] z-10 w-[38%] rotate-[2deg]">
+                <div className="border border-p5-white/70 bg-p5-black p-1.5 shadow-[8px_8px_0_0_#E60012]">
+                  <div className="aspect-[4/5] overflow-hidden">
+                    <img
+                      src={IMAGES.avatar}
+                      alt=""
+                      width={300}
+                      height={300}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full scale-150 object-cover object-bottom grayscale contrast-[1.4]"
+                      draggable={false}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <CrackLines variant="red" opacity={0.55} className="z-20" />
+
+              <span className="absolute -left-1 top-0 z-20">
+                <LabelPlate variant="red">FRAME WALL</LabelPlate>
               </span>
             </div>
 
-            <div className="grid aspect-[4/3] grid-cols-5 grid-rows-2 gap-2">
-              <div className="group relative col-span-3 row-span-2 overflow-hidden rounded-[calc(var(--radius-card)_-_0.5rem)] border border-line/60">
-                <img
-                  src={IMAGES.cover1}
-                  alt="视频封面：你醒了？现在是2024年"
-                  width={1920}
-                  height={1080}
-                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.035]"
-                  draggable={false}
-                />
-                <div
-                  className="absolute inset-0 bg-gradient-to-t from-[#180b1b]/72 via-transparent to-transparent"
-                  aria-hidden
-                />
-                <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/25 px-2 py-1 font-mono text-[8px] tracking-[0.12em] text-white/80 backdrop-blur-md">
-                  <PlayIcon className="h-2.5 w-2.5" />
-                  FEATURED
+            {/* 介绍文字 */}
+            <div className="relative">
+              <div className="flex items-center gap-3">
+                <P5Star size={16} variant="burst" color="#E60012" />
+                <span className="font-mono text-[10px] tracking-[0.24em] text-p5-grey">
+                  HELLO, I&apos;M LAUG
                 </span>
               </div>
 
-              {[
-                {
-                  src: IMAGES.cover2,
-                  alt: "视频封面：为什么你看动漫会哭啊...",
-                  index: "02",
-                },
-                {
-                  src: IMAGES.cover3,
-                  alt: "视频封面：回到你梦开始的地方",
-                  index: "03",
-                },
-              ].map((cover) => (
-                <div
-                  key={cover.src}
-                  className="group relative col-span-2 overflow-hidden rounded-[calc(var(--radius-card)_-_0.5rem)] border border-line/60"
+              <p className="mt-6 border-l-2 border-p5-red pl-5 text-[14px] leading-8 text-p5-white/85 sm:text-[15px] sm:leading-9">
+                {INTRO}
+              </p>
+
+              <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <a
+                  href={LINKS.bilibili}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p5-button-red group w-fit text-sm font-extrabold"
                 >
-                  <img
-                    src={cover.src}
-                    alt={cover.alt}
-                    width={2560}
-                    height={1440}
-                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.045]"
-                    draggable={false}
-                  />
-                  <div
-                    className="absolute inset-0 bg-gradient-to-t from-[#180b1b]/55 via-transparent to-transparent"
-                    aria-hidden
-                  />
-                  <span className="absolute bottom-2 left-2 font-mono text-[8px] tracking-[0.16em] text-white/75">
-                    {cover.index}
+                  <span className="[transform:skewX(8deg)] inline-flex items-center gap-2">
+                    <BilibiliIcon className="h-5 w-5" />
+                    我的B站主页
+                    <ArrowUpRightIcon className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                   </span>
-                </div>
-              ))}
-            </div>
+                </a>
+                <a href="#works" className="p5-button-ghost group w-fit text-sm font-extrabold">
+                  <span className="[transform:skewX(8deg)] inline-flex items-center gap-2">
+                    看看最新作品
+                    <ArrowDownIcon className="h-4 w-4 transition-transform duration-200 group-hover:translate-y-0.5" />
+                  </span>
+                </a>
+              </div>
 
-            <div className="flex items-center justify-between gap-3 px-1 pb-1 pt-3">
-              <span className="mono-label text-ink-soft/60">
-                ANIME / TECH / LIFE
-              </span>
-              <span className="inline-flex items-center gap-1.5 font-mono text-[9px] tracking-[0.12em] text-accent-strong">
-                <BilibiliIcon className="h-3.5 w-3.5" />
-                BILIBILI
-                <SparkleIcon className="h-3 w-3" />
-              </span>
-            </div>
-          </motion.div>
+              <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {["动漫", "科技数码", "旅行摄影", "动漫区UP主"].map((tag, index) => (
+                  <div
+                    key={tag}
+                    className="border border-p5-white/20 bg-p5-black/60 px-3 py-3"
+                  >
+                    <span className="block font-mono text-[8px] tracking-[0.2em] text-p5-red">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span className="mt-1 block text-[12px] font-semibold text-p5-white/90">
+                      {tag}
+                    </span>
+                  </div>
+                ))}
+              </div>
 
-          <div
-            className="absolute -left-3 -top-4 z-20 hidden animate-float rounded-xl border border-line/80 bg-surface/85 px-3 py-2 shadow-soft backdrop-blur-lg sm:flex"
-            aria-hidden
-          >
-            <p className="flex items-center gap-2 font-mono text-[9px] tracking-[0.12em] text-ink-soft">
-              <SparkleIcon className="h-3.5 w-3.5 text-accent" />
-              动漫区UP主
-            </p>
+              <div className="mt-8 h-px w-full p5-hairline-red" />
+              <p className="mt-3 font-mono text-[10px] tracking-[0.2em] text-p5-grey">
+                LAUG.ROOM / PROFILE
+              </p>
+            </div>
           </div>
-        </motion.div>
+        </SectionReveal>
       </div>
     </section>
   );
 }
 
-function LatestWorks() {
+/* ============================== C. WORKS ============================== */
+
+function WorksSection() {
   return (
     <section
-      id="bilibili-works"
-      className="relative scroll-mt-28 border-y border-line/55 bg-surface/30 backdrop-blur-[2px]"
+      id="works"
+      className="relative isolate overflow-hidden bg-p5-grey py-20 text-p5-black lg:py-28"
     >
-      <div className="mx-auto max-w-page px-5 py-16 sm:px-8 sm:py-24">
+      <div className="p5-grid-lines absolute inset-0 opacity-45" aria-hidden />
+      <TornEdge position="top" color="#0B0B0C" teeth={30} height={26} />
+      <Halftone density={16} dotRatio={0.3} color="rgba(11,11,12,0.22)" />
+      <AmbientDecor tone="light" seed={1} />
+      <OutlineWord
+        className="pointer-events-none absolute bottom-2 right-[-2%] hidden lg:block"
+        size="clamp(5rem, 14vw, 11rem)"
+        stroke="rgba(11, 11, 12, 0.28)"
+      >
+        WORKS
+      </OutlineWord>
+
+      <div className="relative z-10 mx-auto max-w-page px-5 sm:px-8">
         <SectionReveal>
           <SectionHeading
-            index="01"
+            index="03"
             eyebrow="BILIBILI / 最新作品"
             title="最新作品"
             description="最近的三条投稿。点击卡片，会先展开，再打开 B 站。"
+            tone="light"
           />
 
-          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <span className="inline-flex items-center gap-2 font-mono text-[9px] tracking-[0.14em] text-ink-soft/65">
-              <PlayIcon className="h-3 w-3 text-accent-strong" />
-              3 VIDEOS / CLICK TO OPEN
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <span className="inline-flex w-fit items-center gap-2 self-start border border-p5-black/30 bg-p5-black px-3 py-1.5 font-mono text-[9px] tracking-[0.16em] text-p5-white [transform:skewX(-8deg)]">
+              <span className="inline-block [transform:skewX(8deg)]">
+                <PlayIcon className="mr-1.5 inline h-3 w-3 text-p5-red" />3 VIDEOS / CLICK TO OPEN
+              </span>
             </span>
             <a
               href={LINKS.bilibili}
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex w-fit items-center gap-1.5 text-xs font-semibold text-accent-strong"
+              className="group inline-flex w-fit items-center gap-1.5 text-xs font-bold text-p5-black"
             >
               前往我的B站主页
-              <ArrowUpRightIcon className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              <ArrowUpRightIcon className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </a>
           </div>
 
-          <div className="mt-6 grid gap-4 md:grid-cols-3 lg:gap-5">
+          <div className="mt-8 grid gap-5 md:grid-cols-3">
             {VIDEOS.map((video, index) => (
               <ExternalLinkCard
                 key={video.href}
@@ -376,9 +280,351 @@ function LatestWorks() {
                 badge="BILIBILI"
                 platform="bilibili"
                 meta={`播放量 ${video.views}`}
+                metaSecondary={`弹幕 ${video.danmaku}`}
                 actionLabel="在 B站打开"
                 index={index + 1}
               />
+            ))}
+          </div>
+
+          <CollectionBar />
+        </SectionReveal>
+      </div>
+    </section>
+  );
+}
+
+/* ============================== D. GITHUB ============================== */
+
+function GithubSection({ reduceMotion }: { reduceMotion: boolean }) {
+  return (
+    <section
+      id="github"
+      className="relative isolate overflow-hidden bg-p5-paper py-20 text-p5-black lg:py-28"
+    >
+      <Noise opacity={0.2} blend="multiply" />
+      <AmbientDecor tone="light" seed={2} />
+      <OutlineWord
+        className="pointer-events-none absolute right-[-3%] top-10 hidden select-none lg:block"
+        size="clamp(5rem, 16vw, 13rem)"
+        stroke="rgba(11, 11, 12, 0.22)"
+      >
+        PROJECT
+      </OutlineWord>
+
+      <div className="relative z-10 mx-auto max-w-page px-5 sm:px-8">
+        <SectionReveal>
+          <SectionHeading
+            index="04"
+            eyebrow="GITHUB / 代码与项目"
+            title="GitHub"
+            description="代码、项目和一些折腾记录。点击项目卡片，同样会先展开再跳转。"
+            tone="light"
+          />
+
+          <div className="mt-10 grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:gap-10">
+            {/* 登场人物式立绘 */}
+            <motion.a
+              href={GITHUB_PROFILE.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group relative mx-auto block w-full max-w-[21rem]"
+              whileHover={reduceMotion ? undefined : { y: -4 }}
+              whileTap={reduceMotion ? undefined : { scale: 0.99 }}
+              aria-label="访问 Chisalaug 的 GitHub 主页，在新窗口打开"
+            >
+              <div className="relative border-2 border-p5-black bg-p5-white p-3 shadow-[10px_10px_0_0_#0B0B0C]">
+                <div className="relative aspect-[4/5] overflow-hidden bg-p5-black">
+                  <div className="absolute inset-0 p5-stripes opacity-60" aria-hidden />
+                  <div className="absolute inset-0 flex items-center justify-center p-6">
+                    <img
+                      src={GITHUB_PROFILE.avatar}
+                      alt={GITHUB_PROFILE.avatarAlt}
+                      width={1080}
+                      height={1080}
+                      loading="lazy"
+                      decoding="async"
+                      className="p5-kenburns h-full w-full object-contain grayscale contrast-[1.35] mix-blend-luminosity"
+                      draggable={false}
+                    />
+                  </div>
+                  <div className="absolute inset-x-0 bottom-0 bg-p5-black/85 px-3 py-2">
+                    <p className="font-mono text-[9px] tracking-[0.24em] text-p5-grey">
+                      CHARACTER / GITHUB
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-3 flex items-end justify-between gap-3">
+                  <div>
+                    <p className="font-mono text-[9px] tracking-[0.22em] text-p5-black/55">
+                      登场人物
+                    </p>
+                    <p className="mt-1 text-xl font-black leading-none">
+                      {GITHUB_PROFILE.name}
+                    </p>
+                  </div>
+                  <GithubIcon className="h-5 w-5 text-p5-black/70" />
+                </div>
+
+                <div className="mt-3 flex flex-wrap gap-2 border-t border-p5-black/20 pt-3">
+                  {["CODE", "PROJECTS", "NOTES"].map((tag) => (
+                    <span
+                      key={tag}
+                      className="font-mono text-[8px] tracking-[0.16em] text-p5-black/55"
+                    >
+                      #{tag}
+                    </span>
+                  ))}
+                </div>
+
+                <span className="absolute -bottom-4 -right-4 bg-p5-red px-3 py-1 font-mono text-[9px] tracking-[0.18em] text-p5-white shadow-[5px_5px_0_0_#0B0B0C]">
+                  访问主页 ↗
+                </span>
+              </div>
+            </motion.a>
+
+            {/* 黑底白字项目名牌 */}
+            <div className="flex flex-col gap-4">
+              <ProjectPlate
+                href={GITHUB_PROJECT.href}
+                title={`${GITHUB_PROJECT.title} · ${GITHUB_PROJECT.subtitle}`}
+                description={GITHUB_PROJECT.description}
+                meta={GITHUB_PROJECT.meta}
+                reduceMotion={reduceMotion}
+              />
+
+              <div className="border-2 border-p5-black bg-p5-white p-5">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-mono text-[9px] tracking-[0.22em] text-p5-black/55">
+                    PROFILE NOTE
+                  </span>
+                  <P5Star size={14} color="#E60012" />
+                </div>
+                <p className="mt-3 text-[13px] leading-6 text-p5-black/70">
+                  代码、项目和一些折腾记录，都在这里。
+                </p>
+                <a
+                  href={GITHUB_PROFILE.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-4 inline-flex items-center gap-2 border-b-2 border-p5-black pb-1 text-[12px] font-bold text-p5-black transition-colors hover:text-p5-red hover:border-p5-red"
+                >
+                  访问 GitHub 主页
+                  <ArrowUpRightIcon className="h-3.5 w-3.5" />
+                </a>
+              </div>
+            </div>
+          </div>
+        </SectionReveal>
+      </div>
+    </section>
+  );
+}
+
+function ProjectPlate({
+  href,
+  title,
+  description,
+  meta,
+  reduceMotion,
+}: {
+  href: string;
+  title: string;
+  description: string;
+  meta: string;
+  reduceMotion: boolean;
+}) {
+  return (
+    <motion.a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group relative block bg-p5-black p-6 text-p5-white shadow-[10px_10px_0_0_#E60012]"
+      whileHover={reduceMotion ? undefined : { y: -4 }}
+      whileTap={reduceMotion ? undefined : { scale: 0.99 }}
+      aria-label={`${title}，在新窗口打开 GitHub`}
+    >
+      <div className="flex items-center justify-between gap-3">
+        <span className="bg-p5-red px-2 py-1 font-mono text-[9px] tracking-[0.2em] text-p5-white [transform:skewX(-8deg)]">
+          <span className="inline-block [transform:skewX(8deg)]">PROJECT / 01</span>
+        </span>
+        <GithubIcon className="h-5 w-5 text-p5-grey" />
+      </div>
+
+      <h3 className="mt-5 text-[clamp(1.15rem,2.4vw,1.6rem)] font-black leading-tight tracking-[-0.03em]">
+        {title}
+      </h3>
+
+      <p className="mt-3 max-w-md text-[12px] leading-6 text-p5-grey">{description}</p>
+
+      <div className="mt-6 flex items-center justify-between gap-3 border-t border-p5-white/20 pt-4">
+        <span className="font-mono text-[9px] tracking-[0.2em] text-p5-grey">{meta}</span>
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-p5-white transition-colors group-hover:text-p5-red">
+          打开项目
+          <ArrowUpRightIcon className="h-3.5 w-3.5" />
+        </span>
+      </div>
+
+      <OutlineWord
+        className="pointer-events-none absolute -bottom-3 right-1 opacity-60"
+        size="3.4rem"
+        stroke="rgba(230, 0, 18, 0.45)"
+      >
+        GH
+      </OutlineWord>
+    </motion.a>
+  );
+}
+
+/* ============================== C. PHOTO ALBUM ============================== */
+
+function PhotographySection() {
+  return (
+    <section
+      id="photography"
+      className="relative isolate overflow-hidden bg-p5-black pb-20 pt-20 lg:pb-28 lg:pt-28"
+    >
+      <Halftone density={18} dotRatio={0.28} color="rgba(230, 0, 18, 0.22)" />
+      <Noise opacity={0.18} blend="screen" />
+      <AmbientDecor tone="dark" seed={3} />
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[3px] bg-p5-red" aria-hidden />
+
+      <OutlineWord
+        className="pointer-events-none absolute right-[-3%] top-8 hidden select-none lg:block"
+        size="clamp(4.5rem, 13vw, 10rem)"
+        stroke="rgba(243, 243, 241, 0.14)"
+      >
+        ALBUM
+      </OutlineWord>
+
+      <div className="relative z-10 mx-auto max-w-page px-5 sm:px-8">
+        <SectionReveal>
+          <SectionHeading
+            index="02"
+            eyebrow="PHOTO ALBUM / 六个城市"
+            title="摄影图集"
+            description="北京、广州、西安、深圳、四川、重庆。六本旅行相册横向排开，点封面进入对应相册的介绍页。"
+          />
+        </SectionReveal>
+      </div>
+
+      <div className="relative z-10 mx-auto mt-8 max-w-page px-3 sm:px-6 lg:mt-12">
+        <PhotographyGallery />
+        <p className="mt-2 px-2 font-mono text-[9px] tracking-[0.2em] text-p5-grey/80 lg:hidden">
+          ← 左右滑动查看全部六本相册
+        </p>
+      </div>
+
+      <div className="relative z-10 mx-auto max-w-page px-5 pt-8 sm:px-8 lg:pt-12">
+        <div className="flex flex-col items-center gap-5 text-center">
+          <p className="font-serif text-[clamp(1.35rem,2.8vw,1.9rem)] font-bold tracking-[0.12em] text-p5-white">
+            六个城市 <span className="text-p5-red">/</span> SIX CITIES
+          </p>
+          <p className="max-w-md border-l-2 border-p5-red pl-3 text-left text-[12px] leading-6 text-p5-white/65">
+            每个城市一本相册，照片都在 QQ 相册里。也可以直接进相册总览，慢慢翻。
+          </p>
+
+          <div className="mt-1 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-mono text-[10px] tracking-[0.2em] text-p5-grey">
+            {ALBUMS.map((album) => (
+              <TransitionLink
+                key={album.id}
+                href={`/albums#${album.id}`}
+                className="transition-colors hover:text-p5-white"
+              >
+                {album.city}
+              </TransitionLink>
+            ))}
+          </div>
+
+          <div className="mt-2 flex flex-wrap justify-center gap-3">
+            <TransitionLink
+              href="/albums"
+              className="p5-button-red group text-sm font-extrabold"
+            >
+              <span className="[transform:skewX(8deg)] inline-flex items-center gap-2">
+                <ApertureIcon className="h-4 w-4" />
+                查看全部相册
+                <ArrowUpRightIcon className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </span>
+            </TransitionLink>
+            <a
+              href={LINKS.bilibili}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p5-button-ghost text-sm font-extrabold"
+            >
+              <span className="[transform:skewX(8deg)] inline-flex items-center gap-2">
+                <BilibiliIcon className="h-4 w-4" />
+                我的B站主页
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================== F. FRIENDS ============================== */
+
+function FriendsSection({ reduceMotion }: { reduceMotion: boolean }) {
+  return (
+    <section
+      id="friends"
+      className="relative isolate overflow-hidden bg-p5-red py-20 lg:py-28"
+    >
+      <div className="p5-stripes absolute inset-0 opacity-25" aria-hidden />
+      <Halftone density={14} dotRatio={0.3} color="rgba(11,11,12,0.2)" />
+      <Noise opacity={0.18} blend="multiply" />
+      <AmbientDecor tone="red" seed={3} />
+
+      <div className="relative z-10 mx-auto max-w-page px-5 sm:px-8">
+        <SectionReveal>
+          <div className="flex flex-col gap-4 border-b-2 border-p5-black/30 pb-6 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <LabelPlate variant="black">FRIENDS / 推荐UP主</LabelPlate>
+              <h2 className="mt-4 text-[clamp(1.9rem,4.4vw,3rem)] font-black leading-none text-p5-white">
+                友链 <span className="text-p5-black">/</span> 推荐UP主
+              </h2>
+            </div>
+            <p className="max-w-sm border-l-2 border-p5-white/60 pl-3 text-[13px] leading-6 text-p5-white/85">
+              B站没有传统网站友链功能，这个模块作为「推荐UP主 / 友链」展示。点击标签，在新窗口打开。
+            </p>
+          </div>
+
+          <div className="mt-10 grid gap-4 sm:grid-cols-2">
+            {FRIENDS.map((friend, index) => (
+              <motion.a
+                key={friend.href}
+                href={friend.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-stretch"
+                whileHover={reduceMotion ? undefined : { y: -4 }}
+                whileTap={reduceMotion ? undefined : { scale: 0.985 }}
+                aria-label={`访问${friend.name}的B站主页，在新窗口打开`}
+              >
+                <span className="flex w-12 flex-none items-center justify-center bg-p5-black">
+                  <BilibiliIcon className="h-4 w-4 text-p5-white" />
+                </span>
+                <span className="relative flex flex-1 items-center justify-between gap-3 bg-p5-black px-4 py-4 transition-colors duration-150 group-hover:bg-p5-white [transform:skewX(-8deg)]">
+                  <span className="min-w-0 [transform:skewX(8deg)]">
+                    <span className="block font-mono text-[8px] tracking-[0.24em] text-p5-red group-hover:text-p5-black/60">
+                      RECOMMEND / {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span className="mt-1 block truncate text-base font-black text-p5-white group-hover:text-p5-black sm:text-lg">
+                      {friend.name}
+                    </span>
+                  </span>
+                  <span className="flex flex-none items-center gap-2 [transform:skewX(8deg)]">
+                    <span className="hidden font-mono text-[9px] tracking-[0.16em] text-p5-grey group-hover:text-p5-black/60 sm:block">
+                      去B站看看
+                    </span>
+                    <ArrowUpRightIcon className="h-4 w-4 text-p5-white group-hover:text-p5-black" />
+                  </span>
+                </span>
+              </motion.a>
             ))}
           </div>
         </SectionReveal>
@@ -387,268 +633,32 @@ function LatestWorks() {
   );
 }
 
-function GithubSection({ reduceMotion }: { reduceMotion: boolean }) {
-  return (
-    <SectionShell id="github">
-      <SectionReveal>
-        <SectionHeading
-          index="02"
-          eyebrow="GITHUB / 代码与项目"
-          title="GitHub"
-          description="代码、项目和一些折腾记录。点击项目卡片，同样会先展开再跳转。"
-        />
-
-        <div className="mt-8 grid gap-4 lg:grid-cols-[0.82fr_1.18fr] lg:gap-5">
-          <motion.a
-            href={GITHUB_PROFILE.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="surface-card group relative flex h-full flex-col overflow-hidden p-6 sm:p-8"
-            whileHover={reduceMotion ? undefined : { y: -5 }}
-            whileTap={reduceMotion ? undefined : { scale: 0.985 }}
-            transition={{ type: "spring", stiffness: 300, damping: 25 }}
-            aria-label="访问 Chisalaug 的 GitHub 主页，在新窗口打开"
-          >
-            <div className="flex items-center justify-between gap-4">
-              <span className="mono-label text-accent-strong">
-                PROFILE / GITHUB
-              </span>
-              <GithubIcon className="h-5 w-5 text-ink-soft/55" />
-            </div>
-
-            <div className="mt-8 flex items-center gap-4">
-              <div className="github-avatar-ring h-20 w-20 flex-none overflow-hidden rounded-full border border-white/50 p-1 sm:h-24 sm:w-24">
-                <img
-                  src={GITHUB_PROFILE.avatar}
-                  alt={GITHUB_PROFILE.avatarAlt}
-                  width={1080}
-                  height={1080}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-full w-full rounded-full object-cover"
-                  draggable={false}
-                />
-              </div>
-              <div className="min-w-0">
-                <p className="mono-label text-ink-soft/60">GITHUB</p>
-                <h3 className="mt-1.5 truncate text-2xl font-extrabold tracking-tight">
-                  {GITHUB_PROFILE.name}
-                </h3>
-              </div>
-            </div>
-
-            <p className="mt-5 max-w-xs text-xs leading-6 text-ink-soft">
-              代码、项目和一些折腾记录，都在这里。
-            </p>
-
-            <div className="mt-5 flex flex-wrap gap-2">
-              {["CODE", "PROJECTS", "NOTES"].map((tag) => (
-                <span
-                  key={tag}
-                  className="rounded-full border border-line/75 px-2.5 py-1 font-mono text-[8px] tracking-[0.12em] text-ink-soft/60"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-
-            <div className="mt-auto flex items-center justify-between gap-4 border-t border-line/60 pt-4">
-              <span className="text-xs font-semibold text-ink-soft transition-colors group-hover:text-accent-strong">
-                访问 GitHub 主页
-              </span>
-              <span className="grid h-9 w-9 place-items-center rounded-full border border-line bg-surface/70 text-ink-soft transition-all duration-300 group-hover:border-accent/30 group-hover:bg-accent-soft group-hover:text-accent-strong">
-                <ArrowUpRightIcon className="h-4 w-4" />
-              </span>
-            </div>
-
-            <span
-              className="pointer-events-none absolute -bottom-8 -right-2 font-display text-[7rem] font-black leading-none text-accent/5"
-              aria-hidden
-            >
-              GH
-            </span>
-          </motion.a>
-
-          <ExternalLinkCard
-            href={GITHUB_PROJECT.href}
-            title={GITHUB_PROJECT.title}
-            description={GITHUB_PROJECT.description}
-            imageSrc={GITHUB_PROJECT.image}
-            imageAlt={GITHUB_PROJECT.imageAlt}
-            mediaVariant="avatar"
-            badge="GITHUB"
-            platform="github"
-            meta="GitHub 项目"
-            actionLabel="打开项目"
-            index={1}
-          />
-        </div>
-      </SectionReveal>
-    </SectionShell>
-  );
-}
-
-function PhotographySection() {
-  return (
-    <SectionShell id="photography">
-      <SectionReveal>
-        <SectionHeading
-          index="03"
-          eyebrow="PHOTOGRAPHY / 旅行摄影"
-          title="旅行随手拍的"
-          description="路上遇到的光、云和城市。每次打开页面，照片顺序都会重新打乱。"
-        />
-
-        <div className="mt-5 flex items-center justify-between gap-4">
-          <span className="inline-flex items-center gap-2 rounded-full border border-line/80 bg-surface/65 px-3 py-1.5 backdrop-blur-md">
-            <ApertureIcon className="h-3.5 w-3.5 text-accent-strong" />
-            <span className="mono-label text-ink-soft">6 PHOTOS / RANDOM</span>
-          </span>
-          <span className="hidden font-mono text-[9px] tracking-[0.14em] text-ink-soft/60 sm:block">
-            CLICK TO EXPAND
-          </span>
-        </div>
-
-        <div className="mt-6">
-          <PhotographyGallery />
-        </div>
-      </SectionReveal>
-    </SectionShell>
-  );
-}
-
-function AboutSection() {
-  return (
-    <SectionShell id="about">
-      <SectionReveal>
-        <SectionHeading
-          index="04"
-          eyebrow="ABOUT / 自我介绍"
-          title="关于 laug"
-          description="认识一下这间小屋的主人。"
-        />
-
-        <div className="surface-card mt-8 overflow-hidden p-6 sm:p-9">
-          <div className="grid gap-8 lg:grid-cols-[15rem_1fr] lg:items-center lg:gap-12">
-            <div className="relative mx-auto w-full max-w-[13rem]">
-              <div
-                className="absolute -inset-5 rounded-full bg-gradient-to-br from-accent/20 via-accent-alt/10 to-transparent blur-2xl"
-                aria-hidden
-              />
-              <div className="relative aspect-square overflow-hidden rounded-full border border-line/80 bg-surface p-1.5 shadow-soft">
-                <img
-                  src={IMAGES.avatar}
-                  alt="laug（千咲酱）的头像"
-                  width={300}
-                  height={300}
-                  className="h-full w-full rounded-full object-cover"
-                  draggable={false}
-                />
-              </div>
-              <span className="mx-auto mt-4 flex w-fit items-center gap-1.5 rounded-full border border-line/80 bg-surface/80 px-3 py-1.5 font-mono text-[9px] tracking-[0.12em] text-ink-soft backdrop-blur-md">
-                <SparkleIcon className="h-3 w-3 text-accent" />
-                LAUG / 千咲酱
-              </span>
-            </div>
-
-            <div className="min-w-0">
-              <div className="flex items-center justify-between gap-4">
-                <span className="mono-label text-accent-strong">
-                  HELLO, I&apos;M LAUG
-                </span>
-                <CornerMarkIcon className="h-5 w-5 text-accent/55" />
-              </div>
-              <p className="mt-5 text-[15px] leading-8 text-ink sm:text-base sm:leading-9">
-                {INTRO}
-              </p>
-              <div className="mt-6 flex flex-wrap gap-2">
-                {["动漫", "科技数码", "旅游摄影", "动漫区UP主"].map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-full border border-line/80 bg-surface-muted/70 px-3 py-1.5 text-[11px] font-medium text-ink-soft"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </SectionReveal>
-    </SectionShell>
-  );
-}
-
-function FriendsSection({ reduceMotion }: { reduceMotion: boolean }) {
-  return (
-    <SectionShell id="friends">
-      <SectionReveal>
-        <SectionHeading
-          index="05"
-          eyebrow="FRIENDS / 推荐UP主"
-          title="友链 / 推荐UP主"
-          description="B站没有传统网站友链功能，这个模块作为「推荐UP主 / 友链」展示。"
-        />
-
-        <div className="mt-8 grid gap-4 sm:grid-cols-2">
-          {FRIENDS.map((friend, index) => (
-            <motion.a
-              key={friend.href}
-              href={friend.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="surface-card friend-card group flex items-center justify-between gap-4 p-5 sm:p-6"
-              whileHover={reduceMotion ? undefined : { y: -5 }}
-              whileTap={reduceMotion ? undefined : { scale: 0.985 }}
-              transition={{ type: "spring", stiffness: 300, damping: 25 }}
-              aria-label={`访问${friend.name}的B站主页，在新窗口打开`}
-            >
-              <div className="flex min-w-0 items-center gap-4">
-                <span className="grid h-12 w-12 flex-none place-items-center rounded-full border border-accent/15 bg-accent-soft text-accent-strong">
-                  <BilibiliIcon className="h-5 w-5" />
-                </span>
-                <div className="min-w-0">
-                  <p className="font-mono text-[9px] tracking-[0.16em] text-ink-soft/55">
-                    RECOMMEND / {String(index + 1).padStart(2, "0")}
-                  </p>
-                  <h3 className="mt-1.5 truncate text-lg font-bold tracking-tight text-ink">
-                    {friend.name}
-                  </h3>
-                </div>
-              </div>
-
-              <span className="flex flex-none items-center gap-2">
-                <span className="hidden font-mono text-[9px] tracking-[0.1em] text-ink-soft/55 sm:block">
-                  去B站看看
-                </span>
-                <span className="grid h-9 w-9 place-items-center rounded-full border border-line bg-surface/70 text-ink-soft transition-all duration-300 group-hover:border-accent/30 group-hover:bg-accent-soft group-hover:text-accent-strong">
-                  <ArrowUpRightIcon className="h-4 w-4" />
-                </span>
-              </span>
-            </motion.a>
-          ))}
-        </div>
-      </SectionReveal>
-    </SectionShell>
-  );
-}
+/* ============================== G. CONTACT ============================== */
 
 function ContactFooter() {
   return (
     <footer
       id="contact"
-      className="relative z-10 scroll-mt-28 border-t border-line/55 bg-surface/25 backdrop-blur-[2px]"
+      className="relative isolate overflow-hidden bg-p5-red pt-20 lg:pt-28"
     >
-      <div className="mx-auto max-w-page px-5 pb-8 pt-16 sm:px-8 sm:pt-24">
-        <SectionReveal>
-          <SectionHeading
-            index="06"
-            eyebrow="CONTACT / 联系方式"
-            title="来打个招呼吧"
-            description="QQ、邮箱与 YouTube。网页外链都会在新窗口打开。"
-          />
+      <CrackLines variant="black" opacity={0.28} />
+      <Halftone density={15} dotRatio={0.28} color="rgba(11,11,12,0.18)" />
+      <Noise opacity={0.2} blend="multiply" />
+      <AmbientDecor tone="red" seed={1} />
 
-          <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="relative z-10 mx-auto max-w-page px-5 sm:px-8">
+        <SectionReveal>
+          <div className="flex flex-col gap-4 border-b-2 border-p5-black/30 pb-6">
+            <LabelPlate variant="black">CONTACT / 联系方式</LabelPlate>
+            <h2 className="text-[clamp(2rem,5vw,3.4rem)] font-black leading-[0.95] text-p5-white">
+              来打个招呼吧
+            </h2>
+            <p className="max-w-md border-l-2 border-p5-black/50 pl-3 text-[13px] leading-6 text-p5-black/85">
+              QQ、邮箱与 YouTube。网页外链都会在新窗口打开。
+            </p>
+          </div>
+
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <CopyContactCard
               label="QQ"
               title="QQ"
@@ -682,16 +692,18 @@ function ContactFooter() {
             />
           </div>
 
-          <div className="mt-12 flex flex-col gap-3 border-t border-line/60 py-7 text-xs text-ink-soft sm:flex-row sm:items-center sm:justify-between">
-            <p className="font-mono text-[10px] tracking-[0.14em] text-ink">
-              LAUG的小屋 <span className="text-accent-strong">/ LAUG.ROOM</span>
+          <div className="mt-14 flex flex-col gap-3 border-t-2 border-p5-black/25 py-6 text-[11px] text-p5-black/70 sm:flex-row sm:items-center sm:justify-between sm:pb-28">
+            <p className="font-mono text-[10px] tracking-[0.2em] text-p5-white">
+              LAUG的小窝 <span className="text-p5-black">/ LAUG.ROOM</span>
             </p>
-            <p className="text-[11px] leading-5">
-              动漫 · 科技数码 · 旅行摄影 · 动漫区UP主
-            </p>
-            <p className="font-mono text-[9px] tracking-[0.12em] text-ink-soft/60">
-              © 2026 LAUG
-            </p>
+            <p className="leading-5">动漫 · 科技数码 · 旅行摄影 · 动漫区UP主</p>
+            <p className="font-mono text-[9px] tracking-[0.2em]">© 2026 LAUG</p>
+          </div>
+
+          <div className="pb-20">
+            <div className="mx-auto w-fit max-w-full bg-p5-black/90 px-5 py-3">
+              <SiteLegal tone="light" />
+            </div>
           </div>
         </SectionReveal>
       </div>
@@ -713,15 +725,19 @@ function CopyContactCard({
   icon: ReactNode;
 }) {
   return (
-    <div className="surface-card flex min-h-[13.5rem] flex-col p-5">
+    <div className="relative flex min-h-[13rem] flex-col border-2 border-p5-black bg-p5-white p-5 text-p5-black shadow-[8px_8px_0_0_#0B0B0C]">
       <div className="flex items-center justify-between gap-3">
-        <span className="mono-label text-ink-soft/60">{label}</span>
-        <span className="text-accent-strong">{icon}</span>
+        <span className="font-mono text-[9px] tracking-[0.24em] text-p5-black/55">
+          {label}
+        </span>
+        <span className="grid h-7 w-7 place-items-center bg-p5-black text-p5-white">
+          {icon}
+        </span>
       </div>
 
       <div className="my-auto pt-8">
-        <p className="text-xs font-medium text-ink-soft">{title}</p>
-        <p className="mt-2 break-all font-mono text-[15px] font-semibold tracking-[0.02em] text-ink">
+        <p className="text-[11px] font-semibold text-p5-black/60">{title}</p>
+        <p className="mt-2 break-all font-display text-[clamp(1.05rem,2vw,1.35rem)] font-black tracking-[-0.02em]">
           {value}
         </p>
       </div>
@@ -755,43 +771,38 @@ function ContactLinkCard({
   return (
     <motion.a
       href={href}
-      {...(external
-        ? { target: "_blank", rel: "noopener noreferrer" }
-        : {})}
-      className="surface-card group flex min-h-[13.5rem] flex-col p-5"
+      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      className="group relative flex min-h-[13rem] flex-col border-2 border-p5-black bg-p5-white p-5 text-p5-black shadow-[8px_8px_0_0_#0B0B0C]"
       whileHover={reduceMotion ? undefined : { y: -4 }}
       whileTap={reduceMotion ? undefined : { scale: 0.985 }}
-      transition={{ type: "spring", stiffness: 320, damping: 26 }}
       aria-label={`${actionLabel}${external ? "，在新窗口打开" : ""}`}
     >
       <div className="flex items-center justify-between gap-3">
-        <span className="mono-label text-ink-soft/60">{label}</span>
-        <span className="text-accent-strong">{icon}</span>
+        <span className="font-mono text-[9px] tracking-[0.24em] text-p5-black/55">
+          {label}
+        </span>
+        <span className="grid h-7 w-7 place-items-center bg-p5-black text-p5-white">
+          {icon}
+        </span>
       </div>
 
       <div className="my-auto pt-8">
-        <p className="text-xs font-medium text-ink-soft">{title}</p>
-        <p className="mt-2 break-all font-mono text-[13px] font-semibold leading-6 text-ink">
+        <p className="text-[11px] font-semibold text-p5-black/60">{title}</p>
+        <p className="mt-2 break-all text-[13px] font-semibold leading-6 text-p5-black">
           {value}
         </p>
       </div>
 
-      <div className="mt-6 flex items-center justify-between gap-3 border-t border-line/55 pt-3">
-        <span className="text-[10px] font-semibold text-ink-soft transition-colors group-hover:text-accent-strong">
+      <div className="mt-6 flex items-center justify-between gap-3 border-t border-p5-black/25 pt-3">
+        <span className="text-[10px] font-bold text-p5-black/60 transition-colors group-hover:text-p5-red">
           {actionLabel}
         </span>
-        <ArrowUpRightIcon className="h-3.5 w-3.5 text-ink-soft/55 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+        <ArrowUpRightIcon className="h-3.5 w-3.5 text-p5-black/50 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
       </div>
     </motion.a>
   );
 }
 
-function SectionShell({ id, children }: { id: string; children: ReactNode }) {
-  return (
-    <section id={id} className="relative scroll-mt-28">
-      <div className="mx-auto max-w-page px-5 py-16 sm:px-8 sm:py-24">
-        {children}
-      </div>
-    </section>
-  );
-}
+
+
+

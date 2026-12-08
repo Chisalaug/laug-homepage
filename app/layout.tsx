@@ -1,6 +1,10 @@
 import type { Metadata, Viewport } from "next";
 
-import { ThemeProvider } from "@/components/theme-provider";
+import { KekeDock } from "@/components/keke-chat";
+import { PageTransitionProvider } from "@/components/p5/page-transition";
+import { BackToTop } from "@/components/ui/back-to-top";
+import { ReadingProgress } from "@/components/ui/reading-progress";
+import { ScrollHint } from "@/components/ui/scroll-hint";
 import { SITE } from "@/lib/site";
 
 import "./globals.css";
@@ -37,7 +41,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#fff7fb",
+  themeColor: "#0B0B0C",
 };
 
 export default function RootLayout({
@@ -46,9 +50,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="zh-CN" suppressHydrationWarning>
+    <html lang="zh-CN">
       <body className="min-h-[100svh] antialiased">
-        <ThemeProvider>{children}</ThemeProvider>
+        <PageTransitionProvider>
+          {children}
+          <ScrollHint />
+          <BackToTop />
+          <ReadingProgress />
+          <KekeDock />
+        </PageTransitionProvider>
       </body>
     </html>
   );

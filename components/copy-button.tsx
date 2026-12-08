@@ -69,7 +69,7 @@ export function CopyButton({
     }
     resetTimer.current = window.setTimeout(
       () => setState("idle"),
-      nextState === "error" ? 2600 : 1800,
+      nextState === "error" ? 2600 : 1900,
     );
   }
 
@@ -77,14 +77,29 @@ export function CopyButton({
   const failed = state === "error";
 
   return (
-    <>
+    <div className="relative">
+      {copied ? (
+        <span
+          className={cn(
+            "pointer-events-none absolute -top-11 right-0 z-30 bg-p5-red px-3 py-1.5 font-display text-sm font-black tracking-[0.14em] text-p5-white shadow-[5px_5px_0_0_#0B0B0C]",
+            !reduceMotion && "p5-copied",
+          )}
+          aria-hidden
+        >
+          COPIED!
+        </span>
+      ) : null}
+
       <motion.button
         type="button"
         onClick={() => void handleCopy()}
         className={cn(
-          "inline-flex min-h-10 items-center gap-2 rounded-[var(--radius-control)] border border-line/85 bg-surface/75 px-3.5 py-2 text-[11px] font-semibold text-ink-soft transition-colors hover:border-accent/40 hover:text-accent-strong",
-          copied && "border-accent/30 text-accent-strong",
-          failed && "border-red-300/70 text-red-600",
+          "inline-flex min-h-11 items-center gap-2 border-2 px-3.5 py-2 font-mono text-[10px] font-bold tracking-[0.16em] transition-colors",
+          copied
+            ? "border-p5-black bg-p5-red text-p5-white"
+            : failed
+              ? "border-red-700 bg-p5-white text-red-700"
+              : "border-p5-black bg-p5-black text-p5-white hover:bg-p5-red",
           className,
         )}
         aria-label={copied ? `${label}已复制` : label}
@@ -98,9 +113,10 @@ export function CopyButton({
         )}
         <span>{copied ? "已复制" : failed ? "复制失败" : "复制"}</span>
       </motion.button>
+
       <span className="sr-only" role="status" aria-live="polite">
         {copied ? `${label}已复制` : failed ? `${label}复制失败` : ""}
       </span>
-    </>
+    </div>
   );
 }

@@ -1,18 +1,17 @@
 "use client";
 
-import { AnimatePresence } from "framer-motion";
-import { useTheme } from "next-themes";
+import { useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 
 import { HomePage } from "@/components/home-page";
+import { SweepOverlay, type TransitionPhase } from "@/components/p5/page-transition";
 import { WelcomeScreen } from "@/components/welcome-screen";
-import type { ThemeName } from "@/lib/site";
 
 export function HomeExperience() {
   const [entered, setEntered] = useState(false);
-  const [leaving, setLeaving] = useState(false);
+  const [phase, setPhase] = useState<TransitionPhase>("idle");
   const homeRef = useRef<HTMLDivElement>(null);
-  const { setTheme } = useTheme();
+  const reduceMotion = Boolean(useReducedMotion());
 
   useEffect(() => {
     document.body.style.overflow = entered ? "" : "hidden";
@@ -32,24 +31,23 @@ export function HomeExperience() {
     }
   }, [entered]);
 
-  function handleEnter(theme: ThemeName) {
-    if (leaving) return;
-    setTheme(theme);
-    setLeaving(true);
+  function handleEnter() {
+    if (entered || phase !== "idle") return;
+
+    if (reduceMotion) {
+      setEntered(true);
+      return;
+    }
+
+    setPhase("cover");
+    window.setTimeout(() => setEntered(true), 820);
+    window.setTimeout(() => setPhase("reveal"), 940);
+    window.setTimeout(() => setPhase("idle"), 1800);
   }
 
   return (
     <div className="relative">
-      <AnimatePresence
-        mode="wait"
-        onExitComplete={() => {
-          setEntered(true);
-        }}
-      >
-        {!leaving ? (
-          <WelcomeScreen key="welcome" onEnter={handleEnter} />
-        ) : null}
-      </AnimatePresence>
+      {!entered ? <WelcomeScreen onEnter={handleEnter} /> : null}
 
       <div
         ref={homeRef}
@@ -62,6 +60,9 @@ export function HomeExperience() {
       >
         <HomePage entered={entered} />
       </div>
+
+      {/* 欢迎页 → 主页，与站内路由转场共用同一套横扫动画 */}
+      <SweepOverlay phase={phase} reduceMotion={reduceMotion} />
     </div>
   );
 }
