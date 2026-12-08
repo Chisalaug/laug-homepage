@@ -9,52 +9,62 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        canvas: "rgb(var(--canvas) / <alpha-value>)",
-        surface: "rgb(var(--surface) / <alpha-value>)",
-        "surface-muted": "rgb(var(--surface-muted) / <alpha-value>)",
-        ink: "rgb(var(--ink) / <alpha-value>)",
-        "ink-soft": "rgb(var(--ink-soft) / <alpha-value>)",
-        line: "rgb(var(--line) / <alpha-value>)",
-        accent: "rgb(var(--accent) / <alpha-value>)",
-        "accent-strong": "rgb(var(--accent-strong) / <alpha-value>)",
-        "accent-soft": "rgb(var(--accent-soft) / <alpha-value>)",
-        "accent-alt": "rgb(var(--accent-alt) / <alpha-value>)",
+        p5: {
+          red: "#E60012",
+          black: "#0B0B0C",
+          white: "#F3F3F1",
+          grey: "#8F979C",
+          paper: "#E9E9E6",
+        },
+        // 兼容旧类名，统一指向 P5 色板
+        canvas: "#0B0B0C",
+        surface: "#0B0B0C",
+        "surface-muted": "#151517",
+        ink: "#0B0B0C",
+        "ink-soft": "#8F979C",
+        line: "#8F979C",
+        accent: "#E60012",
+        "accent-strong": "#E60012",
+        "accent-soft": "#F3F3F1",
+        "accent-alt": "#8F979C",
+        white: "#F3F3F1",
+        black: "#0B0B0C",
       },
       fontFamily: {
         sans: ["var(--font-body)"],
         mono: ["var(--font-mono)"],
         display: ["var(--font-display)"],
-      },
-      borderRadius: {
-        card: "var(--radius-card)",
-        control: "var(--radius-control)",
+        serif: ["var(--font-serif)"],
       },
       boxShadow: {
-        soft: "var(--shadow-soft)",
-        lift: "var(--shadow-lift)",
-        glow: "var(--shadow-glow)",
+        hard: "8px 8px 0 0 #0B0B0C",
+        "hard-sm": "4px 4px 0 0 #0B0B0C",
+        "hard-red": "8px 8px 0 0 #E60012",
+        "hard-white": "8px 8px 0 0 #F3F3F1",
       },
       maxWidth: {
-        page: "76rem",
+        page: "78rem",
       },
       keyframes: {
-        shimmer: {
-          "0%": { transform: "translateX(-120%)" },
-          "100%": { transform: "translateX(120%)" },
-        },
-        float: {
+        "p5-jitter": {
           "0%, 100%": { transform: "translate3d(0, 0, 0)" },
-          "50%": { transform: "translate3d(0, -12px, 0)" },
+          "25%": { transform: "translate3d(-1px, 1px, 0)" },
+          "50%": { transform: "translate3d(1px, -1px, 0)" },
+          "75%": { transform: "translate3d(-1px, -1px, 0)" },
         },
-        "pulse-soft": {
-          "0%, 100%": { opacity: "0.45" },
-          "50%": { opacity: "0.8" },
+        "p5-pulse": {
+          "0%, 100%": { opacity: "0.55" },
+          "50%": { opacity: "0.95" },
+        },
+        "p5-scan": {
+          "0%": { transform: "translateY(-100%)" },
+          "100%": { transform: "translateY(100%)" },
         },
       },
       animation: {
-        shimmer: "shimmer 2.4s ease-in-out infinite",
-        float: "float 8s ease-in-out infinite",
-        "pulse-soft": "pulse-soft 5s ease-in-out infinite",
+        "p5-jitter": "p5-jitter 220ms steps(2, end) infinite",
+        "p5-pulse": "p5-pulse 3.4s ease-in-out infinite",
+        "p5-scan": "p5-scan 6s linear infinite",
       },
     },
   },
